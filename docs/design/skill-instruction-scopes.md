@@ -64,12 +64,15 @@ scope. Shared skills read the adopter's applicable instructions and existing
 configuration. They do not find local policy by cloning the author's
 repositories or following a link back to this design.
 
-Agent Plugins remains the preferred distribution format. APM remains the
-preferred consumption manager. Those defaults do not require a consumer
-manifest in a dependency-free producer package, a particular checkout path,
-or replacement of an adopter's explicitly selected workflow.
-The author's stricter APM and marketplace-exception policy belongs in the
-author's user configuration.
+Agent Plugins remains the preferred distribution format, paired with
+`.claude-plugin/plugin.json` when Claude Code native loading is needed.
+SHA-pinned native marketplaces and native skill installers (such as
+`gh skill install --pin`) are the preferred consumption channels, without
+introducing APM. Those defaults do not require a consumer manifest in a
+producer package, a particular checkout path, or replacement of an
+adopter's explicitly selected workflow.
+The author's personal local-marketplace and skill-pinning policy belongs in
+the author's user configuration.
 
 ## Separate workflows and completion conditions
 
@@ -112,9 +115,10 @@ It inspects existing files, symlinks, and deployment ownership before
 changing configuration. A tracked configuration repository is used when
 the adopter has one. `.dotfiles` is not a prerequisite.
 
-For APM, it delegates current syntax to available `apm-usage` guidance or
-the canonical APM documentation. It selects a resolvable immutable
-revision according to consumer policy and preserves explicit targets.
+It uses the consumer's native channel (a SHA-pinned plugin marketplace or a
+SHA-pinned `gh skill install` command) without introducing APM, selects a
+resolvable immutable revision according to consumer policy, and preserves
+explicit targets.
 It checks licenses without imposing this collection's contribution policy.
 
 Consumption is complete when the requested manifest change and installation
@@ -148,9 +152,9 @@ model and runtime has been exercised.
 | An adopter asks to write one skill in a Python project without mise | Source is written in that project. Applicable checks run without requiring this collection's task runner, release, or installation. |
 | Only `skill-authoring` is installed | Its bundled validation resources resolve. The absence of `skill-management` does not block writing or install another package. |
 | The installed skill package and the adopter's source are different directories | Validation checks the explicitly selected source. A valid installed package cannot hide invalid adopter content. |
-| An adopter prepares a dependency-free Agent Plugin | No APM producer manifest, consumer pin update, publication, or installation occurs unless separately requested. |
+| An adopter prepares a dependency-free Agent Plugin | No APM manifest, consumer pin update, publication, or installation occurs unless separately requested. |
 | An adopter releases a package from a non-main branch | Its own release policy and requested reference determine completion. No author-owned checkout or consumer is changed. |
-| An adopter adds a project-scoped APM dependency | Only that consumer source and requested targets change. User-level deployments and the author's dotfiles remain untouched. |
+| An adopter adds a project-scoped native plugin or skill pin | Only that consumer source and requested targets change. User-level deployments and the author's dotfiles remain untouched. |
 | A consumer manifest is a symlink into another configuration repository | The tracked source is identified and changed under that repository's policy. Generated or downloaded files are not treated as source. |
 | One selected client fails to load a required component | The failure is reported for that client. An installer exit code does not turn it into success or justify an untested fallback. |
 | A maintainer edits this collection | Repository instructions select `mise run audit`, the routing corpus, and the repository's evaluation profile. Those commands do not become adopter requirements. |

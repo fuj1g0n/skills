@@ -10,8 +10,8 @@ manifest (`plugin.json`) for GitHub Copilot, VS Code, and OpenAI Codex and a
 manifest (`.claude-plugin/plugin.json`) over the same `skills/` tree.
 Distribution format and consumption management are independent: consume this
 package through a SHA-pinned native marketplace (remote or user-level local),
-direct client plugin install, APM (`--target copilot`, or skill subpaths for
-non-Copilot targets), or plain Agent Skill tools (`gh skill`, `npx skills`).
+direct client plugin install, or plain Agent Skill tools (`gh skill`,
+`npx skills`).
 Format portability does not guarantee support for every component in every
 tool.
 
@@ -22,7 +22,7 @@ records either way.
 
 | Skill | Purpose | Adapted from |
 |-------|---------|--------------|
-| [skill-management](skills/skill-management/SKILL.md) | Operational rules: distribution formats, APM-managed consumption, compatibility exceptions, full-SHA pinning, adoption criteria | original (concepts from mizchi/skills skill-selector) |
+| [skill-management](skills/skill-management/SKILL.md) | Operational rules: distribution formats, SHA-pinned native consumption, compatibility exceptions, full-SHA pinning, adoption criteria | original (concepts from mizchi/skills skill-selector) |
 | [skill-authoring](skills/skill-authoring/SKILL.md) | Quality rules for writing skills: authoring contract, description discipline, explicit-source validation, and behavior evaluation using the adopter's selected targets | original (adapted from [ryoppippi/dotfiles](https://github.com/ryoppippi/dotfiles), [obra/superpowers](https://github.com/obra/superpowers), [mizchi/skills](https://github.com/mizchi/skills), all MIT; concepts from [anthropics/skills](https://github.com/anthropics/skills), Apache 2.0) |
 | [software-design](skills/software-design/SKILL.md) | Resolve design questions and preserve the smallest useful artifact: inline reasoning, design document, or ADR; reuse active Ponytail/pstack workflows | original design workflow; ADR concepts adapted from [cassiobotaro/skills](https://github.com/cassiobotaro/skills), [wshobson/agents](https://github.com/wshobson/agents), [github/awesome-copilot](https://github.com/github/awesome-copilot), all MIT; MADR templates from [adr/madr](https://github.com/adr/madr) |
 | [documentation](skills/documentation/SKILL.md) | Project documentation formats: Diátaxis docs/ organization, standard-readme, Keep a Changelog, docs-as-code hygiene, OKF bundle conventions | original (adapted from [RichardLitt/standard-readme](https://github.com/RichardLitt/standard-readme) and [wshobson/agents](https://github.com/wshobson/agents), both MIT; concepts from [diataxis.fr](https://diataxis.fr/) and [keepachangelog.com](https://keepachangelog.com/)) |
@@ -67,48 +67,33 @@ commit that includes it.
 
 ## Install
 
-### APM
-
-APM is the preferred consumption manager, not the distribution format.
-Select targets explicitly in the consumer manifest and verify the components
-each tool receives. On the tested Copilot path, APM installs the repository
-as a native `skills@apm` Agent Plugin without transitive dependencies.
-Declare it in
-`apm.yml` (`~/.apm/apm.yml` for user scope) and run `apm install` (`-g` for
-user scope); APM rejects imperative installs of Agent Plugins from a local
-path.
-
-```yaml
-dependencies:
-  apm:
-    - fuj1g0n/skills#<full-40-char-sha>
-```
-
-The `apm-usage` skill that `skill-management` defers to is not bundled;
-declare `microsoft/apm/packages/apm-guide#<full-40-char-sha>` separately.
-
-Update the dependency's SHA in the maintained manifest source.
-For project scope, run `apm install` from that project.
-For user scope, run `apm install -g`.
-Do not install or update `skills@apm` with `copilot plugin` commands.
-If an older setup installed `skills@dotfiles`, uninstall that plugin before
-switching to APM.
-
-Pin with a full 40-char commit SHA; short SHAs and floating branches do not
-resolve reliably.
-
 ### Native Copilot marketplace
 
-APM is the default recommendation, not a requirement to replace an adopter's
-explicit manager policy. A native Copilot marketplace can consume this Agent
-Plugins package directly. An APM failure is not a prerequisite.
-For a native marketplace, declare `fuj1g0n/skills` as a GitHub source pinned
-to a full commit SHA, then use `copilot plugin install skills@<marketplace>`.
+A native Copilot marketplace (remote or user-level local directory) can
+consume this Agent Plugins package directly. Declare `fuj1g0n/skills` as a
+GitHub source pinned to a full 40-character commit SHA in
+`marketplace.json`, register the marketplace, and run:
+
+```sh
+copilot plugin install skills@<marketplace>
+```
+
 Use the [Copilot marketplace reference](https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference)
-for the entry format.
+for the entry format. Pin with a full 40-character commit SHA; short SHAs
+and floating branches do not resolve reliably.
+
+### Claude Code, OpenAI Codex, and plain Agent Skills
+
+- **OpenAI Codex**: Reference `fuj1g0n/skills` from a Codex marketplace (root
+  `plugin.json` is supported natively), or install individual skill subpaths.
+- **Claude Code**: Reference `fuj1g0n/skills` from a Claude marketplace or
+  pass `--plugin-dir` (`.claude-plugin/plugin.json` is co-located over
+  `skills/`).
+- **Plain or selective skill install**: Install individual subpaths with
+  `gh skill install fuj1g0n/skills skills/<name> --pin <full-40-char-sha>`.
+
 Do not install the same package through two managers in the same tool and
-scope. APM's generated marketplace remains APM-managed consumption.
-Record compatibility failures and workarounds in the affected consumer.
+scope. Record compatibility failures and workarounds in the affected consumer.
 
 ## Development
 

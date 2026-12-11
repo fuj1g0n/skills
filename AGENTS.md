@@ -23,7 +23,7 @@ The distribution ships both a root [`plugin.json`](plugin.json) (Agent Plugins
 Code plugin) over `skills/<name>/SKILL.md`. Keep shared metadata fields in sync
 across both manifests; `mise run audit` checks parity.
 Edit source files, not installed or generated copies.
-Do not add an APM manifest just to select a consumer's installer.
+Do not add an APM manifest (`apm.yml`) or introduce APM.
 
 Writing a skill, publishing this package, and adopting it in a consumer are
 separate tasks. A source change does not authorize publication, installation,
