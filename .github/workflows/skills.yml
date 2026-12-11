@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - "plugin.json"
+      - ".claude-plugin/plugin.json"
+      - "scripts/**"
       - "skills/**"
       - "**/*.md"
       - ".markdownlint-cli2.yaml"
@@ -17,6 +19,8 @@ on:
       - main
     paths:
       - "plugin.json"
+      - ".claude-plugin/plugin.json"
+      - "scripts/**"
       - "skills/**"
       - "**/*.md"
       - ".markdownlint-cli2.yaml"
