@@ -67,33 +67,85 @@ commit that includes it.
 
 ## Install
 
-### Native Copilot marketplace
+### User-level plugin install
 
-A native Copilot marketplace (remote or user-level local directory) can
-consume this Agent Plugins package directly. Declare `fuj1g0n/skills` as a
-GitHub source pinned to a full 40-character commit SHA in
-`marketplace.json`, register the marketplace, and run:
+<details>
+<summary>GitHub Copilot</summary>
+
+Install directly from GitHub:
 
 ```sh
+copilot plugin install fuj1g0n/skills
+```
+
+Direct `owner/repo` installs are deprecated in Copilot CLI. For SHA-pinned and
+forward-compatible installs, declare `fuj1g0n/skills` with a full 40-character
+commit SHA in a Copilot `marketplace.json` (see the
+[Copilot marketplace reference](https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference))
+and run:
+
+```sh
+copilot plugin marketplace add <marketplace-source>
 copilot plugin install skills@<marketplace>
 ```
 
-Use the [Copilot marketplace reference](https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference)
-for the entry format. Pin with a full 40-character commit SHA; short SHAs
-and floating branches do not resolve reliably.
+</details>
 
-### Claude Code, OpenAI Codex, and plain Agent Skills
+<details>
+<summary>Claude Code</summary>
 
-- **OpenAI Codex**: Reference `fuj1g0n/skills` from a Codex marketplace (root
-  `plugin.json` is supported natively), or install individual skill subpaths.
-- **Claude Code**: Reference `fuj1g0n/skills` from a Claude marketplace or
-  pass `--plugin-dir` (`.claude-plugin/plugin.json` is co-located over
-  `skills/`).
-- **Plain or selective skill install**: Install individual subpaths with
-  `gh skill install fuj1g0n/skills skills/<name> --pin <full-40-char-sha>`.
+Inside a Claude Code terminal session (v2.1.337 or later), install directly at
+user scope from GitHub:
 
-Do not install the same package through two managers in the same tool and
-scope. Record compatibility failures and workarounds in the affected consumer.
+```text
+/plugin install fuj1g0n/skills
+```
+
+From your shell, install at user scope through a Claude marketplace that
+references `fuj1g0n/skills`:
+
+```sh
+claude plugin install skills --marketplace <marketplace-source>
+```
+
+</details>
+
+<details>
+<summary>OpenAI Codex</summary>
+
+Codex CLI installs plugins from a marketplace and has no direct non-marketplace
+install command. Reference `fuj1g0n/skills` in a Codex marketplace
+(`.agents/plugins/marketplace.json`) and run:
+
+```sh
+codex plugin marketplace add <marketplace-source>
+codex plugin add skills@<marketplace>
+```
+
+Omit `codex plugin marketplace add` when the entry lives in the auto-discovered
+personal `~/.agents/plugins/marketplace.json`.
+
+</details>
+
+### User-level plain Agent Skill install (any compatible client)
+
+<details>
+<summary>gh skill install</summary>
+
+Install an individual skill at user scope with `gh skill install`. Set
+`--agent` to your client (such as `github-copilot`, `claude-code`, `codex`,
+`cursor`, or `universal`) and `--pin` to a commit SHA:
+
+```sh
+gh skill install fuj1g0n/skills skills/<name> --scope user --agent <agent> --pin <full-40-char-sha>
+```
+
+Omit `--agent` for the default (`github-copilot`), or pass `--dir <path>` to
+target a custom user skills directory.
+
+</details>
+
+Record compatibility failures and workarounds in the affected consumer.
 
 ## Development
 
