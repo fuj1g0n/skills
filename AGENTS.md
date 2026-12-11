@@ -18,8 +18,10 @@ records workflow ownership and acceptance scenarios.
 
 ## Package and publication
 
-The distribution is an Agent Plugins package with a root
-[`plugin.json`](plugin.json) and `skills/<name>/SKILL.md`.
+The distribution ships both a root [`plugin.json`](plugin.json) (Agent Plugins
+1.0) and [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) (Claude
+Code plugin) over `skills/<name>/SKILL.md`. Keep shared metadata fields in sync
+across both manifests; `mise run audit` checks parity.
 Edit source files, not installed or generated copies.
 Do not add an APM manifest just to select a consumer's installer.
 
