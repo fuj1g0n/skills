@@ -10,9 +10,11 @@ consumer. Read the applicable repository instructions and existing
 configuration before choosing commands. Preparation does not authorize
 publication, and publication does not require installing the package.
 
-Prefer Agent Plugins for portable distribution and APM for consumption when
-the adopter has not selected another workflow. Respect an explicit existing
-format or manager. Package format and installer are independent decisions.
+Prefer Agent Plugins for portable distribution (adding
+`.claude-plugin/plugin.json` alongside root `plugin.json` when Claude Code
+native loading is also needed) and APM or a SHA-pinned native marketplace for
+consumption, matching the adopter's explicit policy. Package format and
+installer are independent decisions.
 
 For writing skill content, use `skill-authoring` when available. Its absence
 does not authorize installing another dependency or changing the task.
@@ -24,11 +26,14 @@ does not authorize installing another dependency or changing the task.
 2. For a new portable package, use the
    [Agent Plugins specification](https://agent-plugins.org/).
    Inspect the root `plugin.json`, declared components, and intended clients.
-   Keep portable skills and MCP configuration separate from namespaced
-   client-specific capabilities. A dependency-free plugin does not need an
-   APM manifest just to support APM consumers.
-3. Validate component paths, skill metadata, licenses, and required client
-   capabilities using the producer's applicable checks.
+   When targeting Claude Code natively as well, co-locate
+   `.claude-plugin/plugin.json` over the same `skills/` directory and enforce
+   metadata parity in CI so both manifests cannot drift. Keep portable skills
+   and MCP configuration separate from namespaced client-specific
+   capabilities. A dependency-free plugin does not need an APM manifest just
+   to support APM consumers.
+3. Validate component paths, manifest parity, skill metadata, licenses, and
+   required client capabilities using the producer's applicable checks.
 4. For a publication request, follow that producer's branch, version,
    approval, and release policy. Publish the validated artifact at the
    requested reference. For preparation only, leave it unpublished.

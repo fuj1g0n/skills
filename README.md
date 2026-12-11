@@ -4,12 +4,16 @@ Home for everything involved in developing agent skills that reproduce
 @fuj1g0n's development environment and process: the research
 ([docs/research/](docs/research/)) and the resulting skills
 (`skills/`), which are the deliverables.
-The repository is an [Agent Plugins](https://agent-plugins.org/) package with
-a root `plugin.json`. Distribution format and consumption management are
-independent: prefer Agent Plugins for a shared, vendor-neutral structure
-across compatible tools, and APM for managing dependencies and deployment
-across explicitly selected tools. Format portability does not guarantee
-support for every component in every tool.
+The repository ships both an [Agent Plugins 1.0](https://agent-plugins.org/)
+manifest (`plugin.json`) for GitHub Copilot, VS Code, and OpenAI Codex and a
+[Claude Code plugin](https://code.claude.com/docs/en/plugins/manifest-reference)
+manifest (`.claude-plugin/plugin.json`) over the same `skills/` tree.
+Distribution format and consumption management are independent: consume this
+package through a SHA-pinned native marketplace (remote or user-level local),
+direct client plugin install, APM (`--target copilot`, or skill subpaths for
+non-Copilot targets), or plain Agent Skill tools (`gh skill`, `npx skills`).
+Format portability does not guarantee support for every component in every
+tool.
 
 Not every investigation yields a skill; research snapshots are kept as
 records either way.
