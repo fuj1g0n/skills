@@ -75,6 +75,11 @@ repository or update one merely because a producer changed.
    | Native Copilot marketplace | `marketplace.json` (remote or local directory) | `copilot plugin install <plugin>@<marketplace>` (or `update`) |
    | Plain or selective skill | Consumer deployment script or skill dir | `gh skill install <owner>/<repo> <path> --pin <full-40-char-sha> --dir <target-dir> --force` |
 
+   In GitHub Copilot CLI, `copilot plugin install <plugin>@<marketplace>` is
+   synchronous and idempotent across fresh installs and SHA updates, so
+   deployments can drive it directly from `marketplace.json` without uninstalling
+   plugins or re-registering the marketplace first, and without relying on
+   background `enabledPlugins` auto-install.
    For a manifest-only request, leave deployment unchanged and report that
    installation was not performed.
 7. For an installation, verify registration and discovery of the required
