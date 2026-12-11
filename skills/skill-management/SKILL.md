@@ -12,9 +12,11 @@ publication, and publication does not require installing the package.
 
 Prefer Agent Plugins for portable distribution (adding
 `.claude-plugin/plugin.json` alongside root `plugin.json` when Claude Code
-native loading is also needed) and APM or a SHA-pinned native marketplace for
-consumption, matching the adopter's explicit policy. Package format and
-installer are independent decisions.
+native loading is also needed). For consumption, prefer SHA-pinned native
+client marketplaces (remote or user-level local) for plugins and SHA-pinned
+native skill installers (such as `gh skill install --pin <full-40-char-sha>`)
+for plain or selectively chosen skills. Do not introduce APM (`apm.yml` or
+`apm install`). Package format and installer are independent decisions.
 
 For writing skill content, use `skill-authoring` when available. Its absence
 does not authorize installing another dependency or changing the task.
@@ -30,8 +32,8 @@ does not authorize installing another dependency or changing the task.
    `.claude-plugin/plugin.json` over the same `skills/` directory and enforce
    metadata parity in CI so both manifests cannot drift. Keep portable skills
    and MCP configuration separate from namespaced client-specific
-   capabilities. A dependency-free plugin does not need an APM manifest just
-   to support APM consumers.
+   capabilities. Do not add an APM manifest (`apm.yml`) or wrapper installer
+   metadata to a portable plugin.
 3. Validate component paths, manifest parity, skill metadata, licenses, and
    required client capabilities using the producer's applicable checks.
 4. For a publication request, follow that producer's branch, version,
@@ -55,22 +57,23 @@ repository or update one merely because a producer changed.
 4. Select a full commit SHA by default. Use a release tag only when consumer
    policy permits it. Preserve explicitly selected targets instead of
    inferring tools from a portable format.
-5. Change only that consumer's source. For APM, use available `apm-usage`
-   guidance or the [APM documentation](https://github.com/microsoft/apm).
-   Declare an Agent Plugin dependency in the consumer manifest:
+5. Change only that consumer's maintained source using the adopter's native
+   channel:
+   - **Plugin marketplace**: pin the repository entry in `marketplace.json` to
+     a full 40-character commit SHA.
+   - **Plain or selective skill**: record the full 40-character commit SHA in
+     the consumer's `gh skill install --pin <full-40-char-sha>` command (or
+     equivalent native installer policy).
+   Do not introduce `apm.yml` or `apm install`; only touch another manager when
+   working inside an existing repository whose explicit policy already mandates
+   it.
+6. If installation is requested, run the native command for the chosen channel
+   and scope:
 
-   ```yaml
-   dependencies:
-     apm:
-       - owner/repo#<full-40-char-sha>
-   ```
-
-6. If installation is requested, run the command for the chosen scope:
-
-   | Scope | Default manifest | Command |
+   | Channel | Default source | Command |
    | --- | --- | --- |
-   | Project | `apm.yml` in that project | `apm install` from the project |
-   | User | `~/.apm/apm.yml` | `apm install -g` |
+   | Native Copilot marketplace | `marketplace.json` (remote or local directory) | `copilot plugin install <plugin>@<marketplace>` (or `update`) |
+   | Plain or selective skill | Consumer deployment script or skill dir | `gh skill install <owner>/<repo> <path> --pin <full-40-char-sha> --dir <target-dir> --force` |
 
    For a manifest-only request, leave deployment unchanged and report that
    installation was not performed.
@@ -81,8 +84,7 @@ repository or update one merely because a producer changed.
 
 For a compatibility fallback, record the affected package, tool, capability,
 workaround, and revisit condition in the consumer's own documentation.
-An existing native-marketplace policy does not require an APM failure first.
-APM's generated marketplace remains APM-managed output, not a second manager.
+Keep one deployment owner per package, tool, and scope.
 
 ## Remove or transfer ownership
 
