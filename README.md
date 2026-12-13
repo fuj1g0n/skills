@@ -20,13 +20,13 @@ records either way.
 
 ## Skills
 
-| Skill | Purpose | Adapted from |
-|-------|---------|--------------|
-| [skill-management](skills/skill-management/SKILL.md) | Operational rules: Agent Plugins 1.0 + Claude manifest parity, SHA-pinned native consumption, compatibility exceptions, full-SHA pinning | original (concepts from mizchi/skills skill-selector) |
-| [skill-authoring](skills/skill-authoring/SKILL.md) | Quality rules for writing skills: authoring contract, narrow description discipline, explicit-source validation, and behavior evaluation | original (adapted from [ryoppippi/dotfiles](https://github.com/ryoppippi/dotfiles), [obra/superpowers](https://github.com/obra/superpowers), [mizchi/skills](https://github.com/mizchi/skills), all MIT; concepts from [anthropics/skills](https://github.com/anthropics/skills), Apache 2.0) |
-| [project-dev-tools](skills/project-dev-tools/SKILL.md) | Manage cross-platform project developer tools and environment through mise, preferring verified release backends such as `aqua:` | original |
-| [missing-tools](skills/missing-tools/SKILL.md) | Recover one-shot missing commands without persistent mutation; route recurring and explicit global needs to their current owner | [ryoppippi/dotfiles](https://github.com/ryoppippi/dotfiles) |
-| [user-tools](skills/user-tools/SKILL.md) | Manage explicit user-wide tools on Linux, WSL, and Windows, preferring official self-upgrading per-user installers, otherwise user-level mise | original (adapted from [wcygan/dotfiles](https://github.com/wcygan/dotfiles)) |
+| Skill | Purpose |
+|-------|---------|
+| [skill-management](skills/skill-management/SKILL.md) | Operational rules: Agent Plugins 1.0 + Claude manifest parity, SHA-pinned native consumption, compatibility exceptions, full-SHA pinning |
+| [skill-authoring](skills/skill-authoring/SKILL.md) | Quality rules for writing skills: authoring contract, narrow description discipline, explicit-source validation, and behavior evaluation |
+| [project-dev-tools](skills/project-dev-tools/SKILL.md) | Manage cross-platform project developer tools and environment through mise, preferring verified release backends such as `aqua:` |
+| [missing-tools](skills/missing-tools/SKILL.md) | Recover one-shot missing commands without persistent mutation; route recurring and explicit global needs to their current owner |
+| [user-tools](skills/user-tools/SKILL.md) | Manage explicit user-wide tools on Linux, WSL, and Windows, preferring official self-upgrading per-user installers, otherwise user-level mise |
 
 Tool-management skills are named for scope and use case (`project-dev-tools`,
 `missing-tools`, `user-tools`), not for the package manager or OS behind them.
