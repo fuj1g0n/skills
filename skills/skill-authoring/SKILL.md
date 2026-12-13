@@ -35,10 +35,13 @@ description: What the skill does and narrow triggers for when to use it.
 
 ## Body and progressive disclosure
 
-Match freedom to fragility. State the goal, autonomous scope, boundaries, and
-observable completion checks for context-dependent work; give exact commands
-only where flags or order are fragile. Do not explain facts frontier models
-already know or ask them to print internal reasoning in visible output.
+Consult the current official prompting guides from Anthropic, OpenAI, and
+Google (linked in [references/contract.md](references/contract.md)) and adjust
+what the skill specifies (granularity, gates, autonomous scope, descriptions,
+verification, and phrasing) to match current model capabilities. Match
+freedom to fragility: state goals, boundaries, and observable completion
+checks for context-dependent work, and reserve exact commands for fragile
+steps.
 
 - **~150 lines (soft limit):** treat root `SKILL.md` as a minimal router.
   Move conditional detail (platform notes, tables > ~30 lines, failure
@@ -53,10 +56,10 @@ already know or ask them to print internal reasoning in visible output.
 ## Authoring contract
 
 Read [references/contract.md](references/contract.md) before writing or
-substantially editing a skill. It defines transfer verbs (`Ask`, `Hand off`,
-`Block`, `## Done when`), autonomous-scope rules, partial-blocker handling,
-and `## Invariants`. `scripts/audit.sh` enforces
-`references/contract-rules.tsv`.
+substantially editing a skill. It links the official Anthropic, OpenAI, and
+Google prompting guides and defines the structural rules (`Ask`, `Hand off`,
+`Block`, `## Done when`, `## Invariants`) that `scripts/audit.sh` enforces
+through `references/contract-rules.tsv`.
 
 When two skills overlap, cross-link by skill name (one canonical home) or
 merge when neither earns its own trigger.

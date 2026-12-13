@@ -21,13 +21,14 @@ Adapted from ryoppippi/dotfiles skill-maintenance/references/audit-checks.md
 
 ## 1. Best-practices adherence
 
-Check each skill against Anthropic's best practices
-(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>):
+Check each skill against the current official prompting guides from Anthropic,
+OpenAI, and Google (canonical URLs live in `references/contract.md`), and
+prune instructions or workarounds that current models no longer need:
 
-- Body is procedural and concise — no explaining things the model already knows.
+- Body is concise and omits knowledge or verification steps current models
+  handle on their own.
 - Consistent terminology throughout (one term per concept).
 - No time-sensitive content; use an "old patterns" section instead.
-- Examples are concrete, not abstract.
 - One default per task, not a menu of options.
 - Forward-slash paths only.
 - Reference links are one level deep from SKILL.md (agents only preview
