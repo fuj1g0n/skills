@@ -1,72 +1,60 @@
 ---
 name: project-dev-tools
-description: Manages a project's development tools through mise, including adding, pinning, updating, or removing CLIs and runtimes, and activation or PATH visibility in shells, editors, and agents. Use in existing mise projects or after project-toolchain-selection selects mise.
+description: Manages project development CLIs and runtimes through mise. Use when initializing, adding, pinning, updating, removing, or activating project tools.
 ---
 
 # Project Dev Tools
 
-Use this skill when mise is already authoritative or
-`project-toolchain-selection` has selected it. Aqua appears only as mise's
-`aqua:` backend, never as the standalone aqua CLI or `aqua.yaml`.
+Manage project developer tools and environment variables through mise
+(`mise.toml` or `.mise.toml` and `mise.lock`). Inspecting configuration, CI,
+editor setup, and backend resolution (`mise tool <tool> --backend`) proceeds
+without asking.
+
+Aqua appears only as mise's `aqua:` backend, never as the standalone aqua CLI
+or `aqua.yaml`.
 
 ## Scope contract
 
 Own:
 
-- developer CLI and runtime selection with exact versions;
-- project environment variables, activation, `PATH`, and shell/IDE/GHCP
-  visibility;
-- install, lock, update, remove, diagnosis, backend selection, and
-  supply-chain validation.
+- exact version pinning for project CLIs and runtimes (`mise.toml`,
+  `mise.lock`);
+- project environment variables, activation, and shell, editor, and agent
+  `PATH` visibility (keep native Windows paths native);
+- install, lock, update, remove, diagnosis, backend choice, and supply-chain
+  verification.
 
 Do not own:
 
-- task or recipe definitions and workflow orchestration;
-- language dependency graphs and locks;
-- Nix package outputs, application builds, or release definitions.
-
-Installing and pinning `just` is in scope. Editing `justfile` recipes or
-creating mise `[tasks]` is not; hand that work back as normal repository task
-work. Existing tasks may be invoked for validation.
+- task or recipe definitions (`justfile` recipes or mise `[tasks]`). Pinning
+  `just` as a tool is in scope; editing recipes is ordinary repository work.
+- language dependency graphs and locks (their language-local managers remain
+  authoritative).
 
 ## Workflow
 
-1. Inspect active `mise.toml` or `.mise.toml`, `mise.lock`, CI, editor setup,
-   and language-local managers. If authoritative Nix development markers also
-   exist, hand off to `project-toolchain-selection`.
-2. Preserve the current setup. For a new project, check that the selection
-   report selects mise before creating files.
-3. Choose an exact version and backend. Read
+1. Inspect existing `mise.toml` or `.mise.toml`, `mise.lock`, CI, editor
+   setup, and language-local managers. Preserve existing conventions.
+2. Select an exact version and verified backend. Read
    [references/backends-and-supply-chain.md](references/backends-and-supply-chain.md)
-   for backend order and corporate npm policy.
-4. Edit project-scoped mise configuration and lock data.
-5. Activate through mise for the current shell, IDE, and agent environment.
-   Keep native Windows paths native.
-6. Install from the configured trusted source.
-7. Run existing repository validation or task recipes without redefining
-   them.
-
-Language-local managers and committed locks remain authoritative for their
-dependency graphs. This skill may require their normal workflow as a handoff,
-but must not replace it with mise configuration.
-
-If Nix package outputs may exist, hand off to `project-toolchain-selection`.
+   for backend priority (`core:`, `packslip:`, `aqua:`, `github:`/`gitlab:`)
+   and corporate npm policy.
+3. Update project-scoped mise config and lock data, install from the trusted
+   source, and activate through mise for the shell, editor, and agent.
+4. Run existing repository validation or task recipes without redefining them.
 
 ## Invariants
 
-- No floating versions such as `latest`, because an unpinned tool is a
-  different tool on the next run.
+- No floating versions such as `latest`, because an unpinned tool resolves to
+  a different artifact on later runs.
 - No `asdf:`, `vfox:`, or `ubi:` backend, because they run unverified plugin
-  code, do not run on native Windows, or are deprecated.
-- No `/nix/store` path in Win32 `PATH`, because native Windows tools would
-  resolve Linux binaries.
-- No mise toolchain beside Nix package outputs, because those outputs need
-  Nix as the development authority.
+  code, fail on native Windows, or are deprecated.
+- No standalone `aqua.yaml` beside mise, because mise's `aqua:` backend owns
+  those recipes and a second manifest splits tool ownership.
 
 ## Done when
 
-- The project mise configuration and lock data pin the exact version and
-  backend.
+- Project mise configuration and lock data pin the exact version and backend.
 - The installed tool reports that version from the expected executable
-  location, and checksum/signature policy passed.
+  location, and checksum or signature verification passed.
 - A minimal command runs in the shell, IDE, and agent environment.

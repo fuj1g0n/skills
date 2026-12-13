@@ -128,16 +128,6 @@ make_skill c13n other "Other fixture."
 expect C13 c13p present
 expect C13 c13n absent
 
-make_skill c14p software-design "Body."
-mkdir -p "$root/c14p/software-design/references"
-printf 'Use MUST here.\n' >"$root/c14p/software-design/references/notes.md"
-make_skill c14n software-design "Body."
-mkdir -p "$root/c14n/software-design/references"
-printf 'Use MUST here.\n' >"$root/c14n/software-design/references/madr-template.md"
-expect C01 c14p present
-expect C01 c14n absent
-covered+=("C14")
-
 make_skill c15p s "See ADR-0021 for the rule."
 make_skill c15n s "Use one project toolchain, because mixed owners drift."
 expect C15 c15p present

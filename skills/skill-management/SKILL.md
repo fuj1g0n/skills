@@ -1,126 +1,102 @@
 ---
 name: skill-management
-description: Manages agent package distribution and consumption. Use when packaging, publishing, evaluating, adopting, updating, or removing skills or plugins in a project or user environment.
+description: Manages Agent Plugins and skills packaging and consumption. Use when packaging, publishing, installing, updating, or removing skills or plugins.
 ---
 
 # Skill management
 
-Identify the requested workflow: prepare a package, publish it, or change a
-consumer. Read the applicable repository instructions and existing
-configuration before choosing commands. Preparation does not authorize
-publication, and publication does not require installing the package.
+Identify whether the request is to prepare a package, publish it, or change a
+consumer. Inspecting manifests, licenses, symlinks, installed components, and
+running producer checks proceed without asking. Preparation does not authorize
+publication, and publication does not authorize consumer pin updates or
+installations.
 
-Prefer Agent Plugins for portable distribution (adding
-`.claude-plugin/plugin.json` alongside root `plugin.json` when Claude Code
-native loading is also needed). For consumption, prefer SHA-pinned native
-client marketplaces (remote or user-level local) for plugins and SHA-pinned
-native skill installers (such as `gh skill install --pin <full-40-char-sha>`)
-for plain or selectively chosen skills. Do not introduce APM (`apm.yml` or
-`apm install`). Package format and installer are independent decisions.
+Defaults when repository policy does not state otherwise:
 
-For writing skill content, use `skill-authoring` when available. Its absence
-does not authorize installing another dependency or changing the task.
+- **Distribution:** ship an [Agent Plugins 1.0](https://agent-plugins.org/)
+  root `plugin.json`, and co-locate `.claude-plugin/plugin.json` over the
+  same `skills/` tree with CI metadata parity when targeting Claude Code.
+- **Consumption:** use SHA-pinned native client marketplaces (remote or
+  user-level local) for plugins, and SHA-pinned `gh skill install --pin <sha>`
+  for standalone or selectively chosen skills. Do not introduce APM (`apm.yml`
+  or `apm install`).
+
+For writing skill content, hand off to `skill-authoring` when available.
 
 ## Prepare or publish a package
 
-1. Locate the producer's source, package manifest, and release instructions.
-   Edit sources rather than installed copies.
-2. For a new portable package, use the
-   [Agent Plugins specification](https://agent-plugins.org/).
-   Inspect the root `plugin.json`, declared components, and intended clients.
-   When targeting Claude Code natively as well, co-locate
-   `.claude-plugin/plugin.json` over the same `skills/` directory and enforce
-   metadata parity in CI so both manifests cannot drift. Keep portable skills
-   and MCP configuration separate from namespaced client-specific
-   capabilities. Do not add an APM manifest (`apm.yml`) or wrapper installer
-   metadata to a portable plugin.
-3. Validate component paths, manifest parity, skill metadata, licenses, and
-   required client capabilities using the producer's applicable checks.
-4. For a publication request, follow that producer's branch, version,
-   approval, and release policy. Publish the validated artifact at the
-   requested reference. For preparation only, leave it unpublished.
+1. Locate the producer's source tree, manifests, and release instructions.
+   Edit maintained sources, not installed copies.
+2. Keep portable skills and MCP config separate from client-specific
+   extensions. Do not add APM metadata to a portable plugin.
+3. Run the producer's validation checks for manifests, component paths,
+   frontmatter, and licenses.
+4. For publication, follow the producer's branch, version, approval, and
+   release policy at the requested reference. For preparation only, leave the
+   artifact unpublished.
 
-Consumer pins and installations are separate work. Do not select a consumer
-repository or update one merely because a producer changed.
+## Adopt or update a consumer
 
-## Adopt or update a package
+1. Check existing skills and plugins for overlap, and inspect the candidate's
+   instructions and license before adoption. Modify upstream files only when
+   the license permits it.
+2. Identify the maintained consumer manifest, scope, selected tools, and
+   deployment owner. Follow symlinks to their tracked source. If scope is
+   unspecified, default to project scope in the current repository (or user
+   scope for an explicitly personal cross-project request) and report the
+   default.
+3. Pin to a full 40-character commit SHA by default (use a release tag only
+   when consumer policy allows it) and preserve explicitly selected tools.
+4. Edit only the maintained consumer source for its native channel:
+   - **Plugin marketplace:** pin the entry in `marketplace.json` to the full
+     40-character commit SHA.
+   - **Standalone or selective skill:** update the full 40-character commit
+     SHA in the consumer's `gh skill install --pin <sha>` command or script.
+   Touch another manager only inside a repository whose explicit policy
+   already requires it.
+5. Run installation only when requested; for manifest-only edits, leave
+   deployment unchanged and say so.
 
-1. Inspect existing skills and plugins for overlap. Read the candidate's
-   instructions and license before adopting it. Modify upstream material
-   only when its license permits that use.
-2. Identify the actual consumer manifest, requested scope, selected tools,
-   and current deployment owner. Follow symlinks to their maintained source.
-   Use an existing configuration repository when the adopter has one.
-3. If scope is unspecified, use project scope for project-specific work and
-   user scope for a personal cross-project request. Otherwise default to
-   project scope in the current repository and report that choice.
-4. Select a full commit SHA by default. Use a release tag only when consumer
-   policy permits it. Preserve explicitly selected targets instead of
-   inferring tools from a portable format.
-5. Change only that consumer's maintained source using the adopter's native
-   channel:
-   - **Plugin marketplace**: pin the repository entry in `marketplace.json` to
-     a full 40-character commit SHA.
-   - **Plain or selective skill**: record the full 40-character commit SHA in
-     the consumer's `gh skill install --pin <full-40-char-sha>` command (or
-     equivalent native installer policy).
-   Do not introduce `apm.yml` or `apm install`; only touch another manager when
-   working inside an existing repository whose explicit policy already mandates
-   it.
-6. If installation is requested, run the native command for the chosen channel
-   and scope:
+   | Channel | Command |
+   | --- | --- |
+   | Native Copilot marketplace | `copilot plugin install <plugin>@<marketplace>` |
+   | Plain or selective skill | `gh skill install <owner>/<repo> <path> --pin <40-char-sha> --dir <target-dir> --force` |
 
-   | Channel | Default source | Command |
-   | --- | --- | --- |
-   | Native Copilot marketplace | `marketplace.json` (remote or local directory) | `copilot plugin install <plugin>@<marketplace>` (or `update`) |
-   | Plain or selective skill | Consumer deployment script or skill dir | `gh skill install <owner>/<repo> <path> --pin <full-40-char-sha> --dir <target-dir> --force` |
+   `copilot plugin install <plugin>@<marketplace>` is synchronous and
+   idempotent across fresh installs and SHA updates; do not rely on background
+   `enabledPlugins` auto-install.
+6. After installation, verify registration and component discovery in every
+   selected client. If one client fails, still verify the remaining clients
+   and report each failure with revision, installer/runtime versions, and
+   reproduction; an installer exit code alone does not prove support.
 
-   In GitHub Copilot CLI, `copilot plugin install <plugin>@<marketplace>` is
-   synchronous and idempotent across fresh installs and SHA updates, so
-   deployments can drive it directly from `marketplace.json` without uninstalling
-   plugins or re-registering the marketplace first, and without relying on
-   background `enabledPlugins` auto-install.
-   For a manifest-only request, leave deployment unchanged and report that
-   installation was not performed.
-7. For an installation, verify registration and discovery of the required
-   components in every selected tool. Report missing capabilities with the
-   package revision, installer and runtime versions, and reproduction.
-   A successful installer exit is not proof of component support.
-
-For a compatibility fallback, record the affected package, tool, capability,
-workaround, and revisit condition in the consumer's own documentation.
-Keep one deployment owner per package, tool, and scope.
+Record any compatibility workaround (package, tool, capability, workaround,
+removal condition) in the consumer's documentation.
 
 ## Remove or transfer ownership
 
-- To remove a skill from a producer, edit that producer's sources and follow
-  the requested preparation or publication workflow.
-- To remove a consumer dependency, change its maintained manifest or use
-  its manager's scoped uninstall operation. Apply the removal only when
-  requested, then check the selected tools for stale components.
-- Before changing managers, identify the overlapping deployment and transfer
-  ownership without removing deployments belonging to other tools or scopes.
-- If removal is refused because files were modified, inspect the changes
-  and preserve them before any separately authorized deletion. Do not
-  silently discard local work.
+- Remove a producer skill in the producer's source tree under its release
+  policy.
+- Remove a consumer dependency in its maintained manifest and apply the
+  scoped uninstall only when requested, then verify stale components are gone.
+- When transferring managers, remove overlap only for the targeted tool and
+  scope. If removal is refused because files have local edits, preserve those
+  changes and report them before any separately authorized deletion.
 
 ## Invariants
 
 - Edit maintained sources rather than downloaded or generated files, because
-  managers overwrite outputs or refuse to remove modified copies.
+  installers overwrite outputs or refuse to remove modified copies.
 - Keep one deployment owner per package, tool, and scope, because overlapping
-  installations can shadow skills or execute hooks twice.
-- Keep the requested workflow and scope unchanged, because publishing,
-  consumer updates, and user-level installation have different effects.
+  installations shadow skills or execute hooks twice.
+- Keep preparation, publication, manifest edits, and installation separated by
+  the user's request, because each step has distinct blast radius.
 
 ## Done when
 
-- For preparation, the requested artifact passes applicable producer checks.
-  For publication, that validated artifact is available at the agreed
-  reference. Neither requires an unrelated consumer update.
-- For a consumer source change, the correct maintained manifest records the
-  requested revision and targets. A manifest-only task leaves deployment
-  unchanged.
-- For installation, removal, or ownership transfer, the requested components
-  are discoverable or absent as appropriate in each selected tool.
-  Missing capabilities remain reported failures, not completed installations.
+- Preparation passes producer checks without publishing; publication makes the
+  validated artifact available at the requested reference.
+- Consumer source edits record the requested revision and targets in the
+  maintained manifest; manifest-only tasks leave deployment unchanged.
+- Installation, removal, or ownership transfer is verified in every selected
+  client, with missing capabilities reported explicitly as failures.

@@ -21,13 +21,14 @@ Adapted from ryoppippi/dotfiles skill-maintenance/references/audit-checks.md
 
 ## 1. Best-practices adherence
 
-Check each skill against Anthropic's best practices
-(<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>):
+Check each skill against the current official prompting guides from Anthropic,
+OpenAI, and Google (canonical URLs live in `references/contract.md`), and
+prune instructions or workarounds that current models no longer need:
 
-- Body is procedural and concise — no explaining things the model already knows.
+- Body is concise and omits knowledge or verification steps current models
+  handle on their own.
 - Consistent terminology throughout (one term per concept).
 - No time-sensitive content; use an "old patterns" section instead.
-- Examples are concrete, not abstract.
 - One default per task, not a menu of options.
 - Forward-slash paths only.
 - Reference links are one level deep from SKILL.md (agents only preview
@@ -37,11 +38,11 @@ Check each skill against Anthropic's best practices
 
 - `name`: ≤ 64 chars, lowercase/numbers/hyphens, no `anthropic`/`claude`.
   (Hard-checked by the script.)
-- `description`: ≤ 1024 chars hard limit, but **aim for ~20–35 words
-  (~100–250 chars)**. The script flags > 350 — anything flagged should be
-  trimmed unless every clause earns a trigger.
-- Third person; states both **what** and **when**; **no workflow summary**
-  (triggers only — see SKILL.md "Frontmatter").
+- `description`: ≤ 1024 chars hard limit, but **aim for ~15–25 words
+  (~100–220 chars)**. The script flags > 350; trim anything flagged unless
+  every clause earns a trigger.
+- Third person; states both **what** and **when** with narrow triggers;
+  **no workflow summary** (triggers only; see SKILL.md "Frontmatter").
 - Neutral trigger language (rule C12 catches the common phrases).
 - The whole metadata set is preloaded into every session, so over-long
   descriptions tax all work, not just this skill.
@@ -105,12 +106,18 @@ agent improvises the missing part. Reconcile description or body.
 
 What the rules in `contract-rules.tsv` cannot decide (see `contract.md`):
 
+- Read-only and reversible steps that need no approval are named explicitly so
+  cautious models do not pause unnecessarily.
 - Each Ask presents an artifact that exists at that step and sits before
   the first irreversible action; no two Asks guard the same decision.
 - Each Ask guards an irreversible, architecture, product, or credential
-  decision. Reversible or read-only work proceeds.
+  decision. Ordinary obstacles are distinguished from deliberate Block
+  conditions, and partial blockers allow independent work to finish.
+- Degrees of freedom fit fragility: goals and boundaries replace rigid
+  step-by-step recipes except where commands or ordering are fragile.
 - Invariants hold only rules whose violation is unsafe, irreversible, or
-  crosses an ownership boundary; other rules are workflow defaults.
+  crosses an ownership boundary, with explicit scope and exceptions; other
+  rules are workflow defaults.
 - `## Done when` names observable state and is reachable without the user
   except at declared Asks.
 - No two skills state conflicting facts (paths, owners, defaults). Conflicts

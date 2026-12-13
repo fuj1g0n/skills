@@ -11,10 +11,9 @@ description = "Lint Markdown files"
 run = 'markdownlint-cli2 "**/*.md"'
 
 [tasks.audit]
-description = "Audit skills: manifest parity, contract rules and fixtures, then routing corpus"
+description = "Audit skills: manifest parity, contract rules and fixtures"
 run = [
   "node scripts/check-plugin-manifests.mjs",
   "skills/skill-authoring/scripts/test-audit.sh",
   "skills/skill-authoring/scripts/audit.sh skills",
-  "skills/project-toolchain-selection/scripts/validate-taxonomy.sh",
 ]
