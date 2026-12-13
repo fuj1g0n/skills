@@ -1,71 +1,65 @@
 ---
 name: linux-user-tools
-description: Manages explicit user-wide tools in Linux or WSL through Nix profiles or officially recommended self-upgrading binaries in ~/.local/bin. Use only for requested global installs, updates, removals, rollback, or user-profile diagnosis.
+description: Manages explicit user-wide tools on Linux or WSL via official self-upgrading binaries or user-level mise. Use only for requested global tool changes.
 ---
 
 # Linux User Tools
 
-This is the explicit-only owner of user-wide tools in Linux or WSL. User
-scope uses Nix or a self-upgrading binary; mise is a project toolchain.
+Explicit-only owner of user-wide tools on Linux or WSL. Inspecting
+`command -v`, `mise ls -g`, `~/.local/bin`, `~/.config/mise/config.toml`, and
+official Linux install documentation proceeds without asking.
 
-## Workflow
+## Scope routing
 
-1. Check that the user explicitly asked for a user-wide change. Otherwise
-   hand off to `missing-tools` for a one-shot need or to the project
-   toolchain owner.
-2. If the target is native Windows, hand off to `windows-user-tools`. If
-   the request names another user-wide manager such as mise, Block: no
-   skill owns that channel. Report the supported route and end without
-   changes.
-3. Inspect `nix profile list`, `command -v <tool>`, and `~/.local/bin` to
-   find the current install channel. An install request for a tool already
-   present through the same channel changes nothing; report the available
-   upgrade.
-4. For a new install, read the tool's official Linux installation docs.
-   When they offer a per-user install without root, such as a single
-   binary in `~/.local/bin`, and the tool updates itself through a command
-   or a built-in updater, follow the self-upgrading binary path below even
-   if nixpkgs also packages it. A tool already installed through another
-   channel stays there; name the other option in the report.
-5. Otherwise, if Nix is not installed, Block: installing Nix is out of
-   scope. Report it and end without changes.
-6. Resolve an exact package attribute from the established nixpkgs source.
-7. Install, update, or remove with `nix profile`; `nix-env` mixes profile
-   formats.
-8. Report the generation and rollback command.
+- Not an explicit user-wide request: hand off to `missing-tools` for a
+  one-shot need or hand off to `project-dev-tools` for a project tool.
+- Native Windows target: hand off to `windows-user-tools`.
+- Request names a channel outside official per-user binaries and user-level
+  mise (such as system `apt` or Homebrew): Block: no skill owns that channel.
+  Report the supported route and end without changes.
 
-```sh
-nix profile list
-nix profile install nixpkgs#<package>
-nix profile upgrade <name>
-nix profile remove <name>
-nix profile rollback
-```
+## Channel selection
+
+1. Inspect `command -v <tool>`, `mise ls -g`, and `~/.local/bin`. If the tool
+   is already installed in one channel, keep it there; for an install request
+   on an existing tool, make no change and report the upgrade command.
+2. For a new install, read the tool's official Linux install docs. When they
+   offer a rootless per-user install (such as `~/.local/bin`) with a built-in
+   self-updater, use the **Self-upgrading binaries** path below (including
+   when installing `mise` itself).
+3. Otherwise use **User-level mise** below.
 
 ## Self-upgrading binaries
 
-The tool owns its own updates, so Nix would pin a version the tool then
-fights to replace.
+The tool owns its own updates, so a second manager would fight its updater.
 
-- Install with the officially documented installer or release asset into
-  the documented per-user directory. Verify the downloaded artifact against
-  its published checksum or signature when the project provides one, and
-  state in the report when it provides none.
-- Use the installer's option to skip shell-profile edits, such as
-  `UV_NO_MODIFY_PATH=1`. If it has none, install the official release asset
-  directly instead.
-- Update with the tool's self-upgrade command.
-- Remove by deleting the binary and any files the official uninstall docs
-  list.
+- Install with the official rootless installer or release asset into the
+  documented per-user directory. Verify the published checksum or signature
+  when provided, and report when the upstream publishes none.
+- Skip shell-profile edits (for example `UV_NO_MODIFY_PATH=1`); if the
+  installer has no opt-out flag, install the official release asset directly.
+- Upgrade with the tool's self-upgrade command; remove using the official
+  uninstall files list.
 - If the install directory is not on `PATH`, report it and leave shell
   startup files unchanged.
 
-Use `github-fetch-rate-limit` for GitHub-backed fetches. For diagnosis, GC,
-and profile recovery details, read
-[references/troubleshooting.md](references/troubleshooting.md).
+## User-level mise
 
-Project tools belong to the owner `project-toolchain-selection` selects;
-one-shot needs belong to `missing-tools`.
+If `mise` is not installed, Block: installing `mise` is separate machine setup
+unless explicitly requested via its official per-user installer. Report it and
+end without changes.
+
+Choose an exact version and verified backend (`core:`, `packslip:`, `aqua:`,
+`github:`/`gitlab:`; inspect with `mise tool <tool> --backend`) following the
+backend and supply-chain rules in `project-dev-tools`. Manage global pins in
+`~/.config/mise/config.toml`:
+
+```sh
+mise ls -g
+mise use -g <backend>:<tool>@<exact-version>
+mise upgrade <tool>
+mise unuse -g <tool>
+```
 
 ## Invariants
 
@@ -73,20 +67,20 @@ one-shot needs belong to `missing-tools`.
   user-wide state outlives the request and affects every project.
 - No tool managed through two channels, because each channel overwrites or
   misreads the other's version.
-- No installation or upgrade of Nix itself, because the package manager is
-  machine setup that the user provisions deliberately.
-- No edits to project manifests, devShells, package outputs, task recipes,
-  language locks, shell startup files, or native Win32 `PATH`, because
-  those belong to project owners, the user's shell setup, or Windows.
+- No floating versions such as `latest` and no `asdf:`, `vfox:`, or `ubi:`
+  backend in user-level mise, because unpinned or unverified plugins break
+  reproducibility and supply-chain verification.
+- No edits to project manifests (`mise.toml`, `mise.lock`, task recipes,
+  language locks), shell startup files, or native Win32 `PATH`, because those
+  belong to project owners, the user's shell setup, or Windows.
 
 ## Done when
 
-- For a Nix install, `nix profile list` shows the requested entry, the
-  executable reports the expected version from the profile location, and
-  the report names the generation and the rollback command.
-- For a self-upgrading binary, `command -v <tool>` resolves to the
-  documented per-user directory, the tool reports its version, and the report names its
-  self-upgrade and removal commands.
+- For a self-upgrading binary, `command -v <tool>` resolves to the documented
+  per-user directory, the tool reports its version, and the report names its
+  channel, self-upgrade command, and removal command.
+- For user-level mise, `mise ls -g` shows the exact pinned version, the
+  resolved executable reports that version, and the report names the backend,
+  upgrade command, and removal command.
 
-Canonical references: [Nix profiles](https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-profile.html)
-and [Determinate Nix](https://docs.determinate.systems/).
+Canonical reference: [mise configuration](https://mise.jdx.dev/configuration.html#global-config-config-mise-config-toml).

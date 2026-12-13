@@ -1,43 +1,40 @@
 ---
 name: missing-tools
-description: Triages CLI install requests and resolves one-shot needs without persistent mutation. Use on command-not-found errors, or when a request to install or run a tool does not say whether it is one-shot, per-project, or user-wide.
+description: Triages missing CLI commands and runs one-shot tools without persistent mutation. Use on command-not-found errors or unspecified install scope.
 ---
 
 # Missing Tools
 
-Use this workflow before searching arbitrary paths or installing anything.
-This skill owns one-shot recovery and scope triage, not persistent tool state.
+Own one-shot command recovery and scope triage, not persistent tool state.
+Checking shell activation, inspecting project mise manifests, and running an
+ephemeral one-shot command proceed without asking.
 
-## Workflow
+## Scope triage
 
-1. Re-check the current shell. Activation may have reset between commands.
-2. Inspect authoritative project markers through
-   `project-toolchain-selection` without changing them.
-3. Classify the need. Default to one-shot when the request does not say
-   otherwise, and name the recurring-tool option in the final report so a
-   recurring dependency is not hidden behind an ephemeral command.
-   - **one-shot**: continue here;
-   - **recurring project tool**: hand off to `project-toolchain-selection`,
-     which names the owner;
-   - **explicit user-wide request**: hand off to `linux-user-tools` in Linux
-     or WSL, or to `windows-user-tools` on native Windows.
+1. Re-check the current shell; activation can reset between commands.
+2. Classify the request. Default to one-shot when scope is unspecified, and
+   note the recurring-tool option in the final report so recurring needs do
+   not stay hidden behind ephemeral runs.
+   - **one-shot:** continue below;
+   - **recurring project tool:** hand off to `project-dev-tools`;
+   - **explicit user-wide request:** hand off to `linux-user-tools` on Linux
+     or WSL, or hand off to `windows-user-tools` on native Windows.
 
 ## One-shot execution
 
-First reuse the current authority:
+Reuse an already provisioned project environment first:
 
 ```sh
-direnv exec . <command>        # activated project environment
-nix develop --command <command>
 mise exec -- <command>
+direnv exec . <command>
 ```
 
-If the tool is not already provisioned, use an exact ephemeral version from a
-trusted source compatible with the current authority, normally the newest
-release the backend lists. Nix projects may use an
-exact pinned flake/package reference; mise projects may use exact
-`mise exec <tool>@<version> -- ...` resolution under their backend policy.
-Do not add or edit project manifests for a one-shot request.
+If the tool is not provisioned, run an exact ephemeral version (normally the
+newest admitted release) under the backend policy in `project-dev-tools`:
+
+```sh
+mise exec <backend>:<tool>@<exact-version> -- <command>
+```
 
 For npm tools, use an already committed exact dependency and lockfile after
 `npm ci`. If none exists, Ask the user to approve adding a persistent project
@@ -47,23 +44,16 @@ manifest change under the `project-dev-tools` supply-chain policy.
 ## Invariants
 
 - No global install or user configuration change, because one-shot recovery
-  leaves no state for later sessions to inherit. A download cache from an
-  exact ephemeral run is not activated anywhere and is allowed.
-- No project manifest, lockfile, task recipe, or package-output change,
-  because persistent changes belong to the toolchain owners.
-- No toolchain migration or Nix/mise normalization, because migration is
-  explicit-only.
+  leaves no state for later sessions to inherit (an unactivated download cache
+  from an exact ephemeral run is allowed).
+- No project manifest, lockfile, or task recipe change, because persistent
+  dependencies belong to `project-dev-tools` or the language manager.
 - No floating `latest`, floating `npx` download, unpinned download, registry
   bypass, or verification downgrade, because each defeats the supply-chain
   policy.
-- No `/nix/store` paths in Win32 `PATH`, because native Windows tools would
-  resolve Linux binaries; an existing Nix project on Windows continues
-  inside WSL, a Dev Container, or wslc.
 
 ## Done when
 
-- The requested command ran through the current authority or an exact
+- The requested command ran through the project environment or an exact
   ephemeral version, and its output was reported.
 - `git status` shows no manifest, lockfile, or recipe change.
-
-Use `github-fetch-rate-limit` when a Nix one-shot may fetch from GitHub.

@@ -38,8 +38,8 @@ Use the tools and tasks declared in [`mise.toml`](mise.toml) and pinned in
 implicitly.
 
 - For skill or validator changes, run `mise run audit` from this repository's
-  root. It runs authoring-contract fixtures, the collection audit,
-  and the toolchain-routing corpus.
+  root. It runs manifest parity, authoring-contract fixtures, and the
+  collection audit.
 - For Markdown changes, use `mise run lint` or the configured linter with
   the changed paths. Its exclusions do not validate skill bodies.
 - For changes to triggers, invariants, or completion conditions, follow
