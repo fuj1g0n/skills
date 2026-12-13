@@ -17,8 +17,7 @@ ephemeral one-shot command proceed without asking.
    not stay hidden behind ephemeral runs.
    - **one-shot:** continue below;
    - **recurring project tool:** hand off to `project-dev-tools`;
-   - **explicit user-wide request:** hand off to `linux-user-tools` on Linux
-     or WSL, or hand off to `windows-user-tools` on native Windows.
+   - **explicit user-wide request:** hand off to `user-tools`.
 
 ## One-shot execution
 

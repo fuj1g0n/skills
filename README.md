@@ -26,15 +26,14 @@ records either way.
 | [skill-authoring](skills/skill-authoring/SKILL.md) | Quality rules for writing skills: authoring contract, narrow description discipline, explicit-source validation, and behavior evaluation | original (adapted from [ryoppippi/dotfiles](https://github.com/ryoppippi/dotfiles), [obra/superpowers](https://github.com/obra/superpowers), [mizchi/skills](https://github.com/mizchi/skills), all MIT; concepts from [anthropics/skills](https://github.com/anthropics/skills), Apache 2.0) |
 | [project-dev-tools](skills/project-dev-tools/SKILL.md) | Manage cross-platform project developer tools and environment through mise, preferring verified release backends such as `aqua:` | original |
 | [missing-tools](skills/missing-tools/SKILL.md) | Recover one-shot missing commands without persistent mutation; route recurring and explicit global needs to their current owner | [ryoppippi/dotfiles](https://github.com/ryoppippi/dotfiles) |
-| [linux-user-tools](skills/linux-user-tools/SKILL.md) | Manage explicit user-wide Linux/WSL tools, preferring official self-upgrading per-user binaries, otherwise user-level mise | [wcygan/dotfiles](https://github.com/wcygan/dotfiles) |
-| [windows-user-tools](skills/windows-user-tools/SKILL.md) | Manage explicit user-wide native Windows tools, preferring official self-upgrading per-user installers, otherwise WinGet user scope | original |
+| [user-tools](skills/user-tools/SKILL.md) | Manage explicit user-wide tools on Linux, WSL, and Windows, preferring official self-upgrading per-user installers, otherwise user-level mise | original (adapted from [wcygan/dotfiles](https://github.com/wcygan/dotfiles)) |
 
-Tool-management skills are named for scope, environment, and use case
-(`project-*`, `linux-*`, `windows-*`), not for the package manager behind
-them. Project development tools are managed through mise (`project-dev-tools`).
-User-wide tools prefer an official self-upgrading per-user binary, otherwise
-user-level mise on Linux or WSL and WinGet user scope on native Windows.
-Toolchain skills may pin a task runner but do not define recipes.
+Tool-management skills are named for scope and use case (`project-dev-tools`,
+`missing-tools`, `user-tools`), not for the package manager or OS behind them.
+Project development tools are managed through mise (`project-dev-tools`).
+User-wide tools on Linux, WSL, and Windows prefer an official self-upgrading
+per-user installer, otherwise user-level mise (`mise use -g`). Toolchain
+skills may pin a task runner but do not define recipes.
 
 Coding workflows, architecture design, technical writing, and domain
 modeling/ADRs live outside this collection (for example in `pstack` and
